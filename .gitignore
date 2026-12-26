@@ -4,6 +4,7 @@ output/
 .local/
 *.zip
 public/wasm/
+Aurora-Noel/public/wasm/
 .env
 .env.*
 !.env.example
