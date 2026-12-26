@@ -1,7 +1,7 @@
 export function christmas(now = new Date()) {
   const y = now.getFullYear(),
-    holiday = now.getMonth() === 11 && now.getDate() === 25;
-  const target = new Date(y + (now.getMonth() === 11 && now.getDate() > 25 ? 1 : 0), 11, 25);
+    holiday = now.getMonth() === 11 && now.getDate() === 26;
+  const target = new Date(y + (now.getMonth() === 11 && now.getDate() > 26 ? 1 : 0), 11, 26);
   const t = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
   return {
     holiday,

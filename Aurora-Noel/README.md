@@ -2,7 +2,7 @@
 
 简体中文 · [English](README.en.md)
 
-全屏互动圣诞树 H5。打开页面即可观看星树，在树形与星云之间切换，也可授权摄像头，以单手或双手控制场景。页面、字体、手势模型和 WASM 都从同一站点提供。[打开 Aurora Noël](https://christmas.ichingfate.com/)
+全屏互动生诞树 H5。打开页面即可观看星树，在树形与星云之间切换，也可授权摄像头，以单手或双手控制场景。页面、字体、手势模型和 WASM 都从同一站点提供。[打开 Aurora Noël](https://christmas.ichingfate.com/)
 
 ## 当前版本
 
@@ -45,11 +45,11 @@ npm run preview
 | 右上角扬声器 | 静音或恢复背景音乐，恢复时从原位置续播 |
 | 空格、R、H、F、Esc | 切换形态、重置视角、隐藏界面、全屏、退出聚焦或全屏 |
 
-右侧控制区提供飘雪、自动旋转、重置、全屏和隐藏界面。横屏隐藏时星树缓动至中央，点眼睛按钮恢复原构图。竖屏构图保持原位。部分移动浏览器限制网页全屏，页面提供沉浸视图。倒计时使用浏览器本地时区，12 月 25 日显示节日祝福，次日自动切换到下一年。
+右侧控制区提供飘雪、自动旋转、重置、全屏和隐藏界面。横屏隐藏时星树缓动至中央，点眼睛按钮恢复原构图。竖屏构图保持原位。部分移动浏览器限制网页全屏，页面提供沉浸视图。倒计时使用浏览器本地时区，12 月 26 日显示节日祝福，次日自动切换到下一年。
 
-《圣诞歌 T2》默认开启，首帧渲染后尝试有声播放。浏览器限制自动播放时，首次点击页面或按键后起播。右上角可以静音，刷新后保留静音选择。Opus 和备用 MP3 均由 48 kHz 立体声 WAV 母带生成，前 5 秒的音频增益从 30% 线性升至 100%，循环重播后重新渐入。两个版本随静态站部署，支持 HTTP Range 边缓冲边播放。
+《生诞歌 T2》默认开启，首帧渲染后尝试有声播放。浏览器限制自动播放时，首次点击页面或按键后起播。右上角可以静音，刷新后保留静音选择。Opus 和备用 MP3 均由 48 kHz 立体声 WAV 母带生成，前 5 秒的音频增益从 30% 线性升至 100%，循环重播后重新渐入。两个版本随静态站部署，支持 HTTP Range 边缓冲边播放。
 
-礼盒签文直接读取 [code_artifact.md](code_artifact.md)，每行一张。当前原稿共 500 条，按正文去除一处重复后可抽取 499 张。新版签使用独立的本地抽取记录。每轮随机洗牌，全部抽完才会开启下一轮，两轮交界也不会连续出现同一张。允许本地存储时刷新可接着抽。
+礼盒签文直接读取 [code_artifact.md](code_artifact.md)，每行一张。当前原稿共 500 条，均为独立条目。新版签使用独立的本地抽取记录。每轮随机洗牌，全部抽完才会开启下一轮，两轮交界也不会连续出现同一张。允许本地存储时刷新可接着抽。
 
 ## 工程结构
 
@@ -62,7 +62,7 @@ npm run preview
 | [public/hand-worker.js](public/hand-worker.js) · [public/wasm/](public/wasm/) | 视频帧推理 Worker 与本地运行库 |
 | [src/ui/](src/ui/) · [code_artifact.md](code_artifact.md) | 界面、音乐、倒计时、触屏与键盘操作，以及祝福签原稿和随机抽取 |
 | [src/media/](src/media/) | 随站发布的 MP3、Opus 和金色树标 |
-| [BGM/](BGM/) | 《圣诞歌 T2》的原始 WAV 与 MP3，用于存档和重新编码 |
+| [BGM/](BGM/) | 《生诞歌 T2》的原始 WAV 与 MP3，用于存档和重新编码 |
 | [tests/](tests/) · [验收说明](docs/verification.md) | 单元、浏览器、摄像头和音乐回归，附真机操作步骤与历史记录 |
 | [PRD.md](PRD.md) · [视觉参考图](assets/aurora-noel-visual-reference.png) | 原始需求与视觉参考 |
 
@@ -88,7 +88,7 @@ iPhone 和 iPad 优先使用系统前置摄像头的原生格式，等到视频�
 
 ## 本地资源与许可证
 
-原创代码和配套技术文档采用 [MIT](../LICENSE)。65kun 有权授权的祝福签、金色树标、星形图标与视觉参考图采用 CC BY 4.0，允许署名复用、改编和商用。《圣诞歌 T2》由 65kun 使用 Suno 制作。原曲与网页音频均采用 CC BY 4.0 许可。作品来源、改动和可复制的署名示例见[仓库授权说明](../README.md)和[随站作品清单](public/licenses/NOTICE.txt)。
+原创代码和配套技术文档采用 [MIT](../LICENSE)。65kun 有权授权的祝福签、金色树标、星形图标与视觉参考图采用 CC BY 4.0，允许署名复用、改编和商用。《生诞歌 T2》由 65kun 使用 Suno 制作。原曲与网页音频均采用 CC BY 4.0 许可。作品来源、改动和可复制的署名示例见[仓库授权说明](../README.md)和[随站作品清单](public/licenses/NOTICE.txt)。
 
 - `npm ci` 从锁定的 npm 包复制 WASM 与 Worker 所用的 JS 至 `public/wasm/`。
 - Google Hand Landmarker float16 v1 模型随源码存放在 `public/models/hand_landmarker.task`。文件 SHA-256 为 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`。[官方模型下载](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) · [Google Hand Landmarker 文档](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js)

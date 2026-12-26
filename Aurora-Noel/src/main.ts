@@ -1,22 +1,101 @@
 import { setText, cameraReason, setWish } from './locale';
 import { Scene } from './scene/Scene';
+import { PhotoOrnaments } from './scene/Photos';
 import { Fallback } from './scene/Fallback';
 import type { View } from './scene/view';
 import { bindInput } from './ui/input';
 import { drawUI, $ } from './ui/interface';
 import { bindCameraSync } from './ui/cameraSync';
-import { bindMusic } from './ui/music';
+import { bindMusic, preloadMusic } from './ui/music';
 import { GestureController } from './gestures/GestureController';
 import type { CameraState } from './gestures/HandTracker';
+import { warmUpGestureBackend } from './gestures/warmup';
 import { WishDeck } from './ui/wishes';
 import wishSource from '../code_artifact.md?raw';
 const cleanupUI = drawUI(),
   host = $('#stage');
 let scene!: View;
+function scheduleGestureWarmup() {
+  let started = false;
+  const run = () => {
+    if (started) return;
+    started = true;
+    for (const name of ['pointerdown', 'keydown', 'touchstart'])
+      window.removeEventListener(name, run, true);
+    clearTimeout(timer);
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(() => warmUpGestureBackend(), { timeout: 3000 });
+    } else {
+      window.setTimeout(warmUpGestureBackend, 2000);
+    }
+  };
+  // 手势模型与 WASM 合计约 17 MB，等用户真正开始操作（或空闲十秒）再预热，
+  // 避免抢走首屏与入场动画的带宽。
+  for (const name of ['pointerdown', 'keydown', 'touchstart'])
+    window.addEventListener(name, run, { capture: true, passive: true });
+  const timer = window.setTimeout(run, 10000);
+}
+function schedulePhotoLoad() {
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => loadPhotos(), { timeout: 2000 });
+  } else {
+    window.setTimeout(loadPhotos, 1000);
+  }
+}
+const photos = new PhotoOrnaments();
+const PHOTO_STORAGE_KEY = 'aurora-noel-photo-deck:v1';
+type SavedPhoto = { id: string; name: string; url: string };
+const presetModules = import.meta.glob('./media/gallery/*.{jpg,jpeg,png,webp,gif}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+const presetPhotos = Object.entries(presetModules).map(([path, url], i) => ({
+  id: `preset-${i}`,
+  name: (path.match(/([^/\\]+)$/) ?? [])[1] ?? `相册 ${i + 1}`,
+  url,
+}));
+
+function loadPhotos() {
+  const queue: SavedPhoto[] = [...presetPhotos];
+  try {
+    const raw = window.localStorage.getItem(PHOTO_STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as SavedPhoto[];
+      if (Array.isArray(saved))
+        for (const item of saved) {
+          if (!item || typeof item.url !== 'string' || item.url.startsWith('blob:')) continue;
+          queue.push({ id: item.id || '', name: item.name || '', url: item.url });
+        }
+    }
+  } catch { }
+  // 分批挂载，避免二十多张贴图同时解码拖慢首屏与动画。
+  const step = () => {
+    for (const item of queue.splice(0, 3)) photos.add(item.url, item.name, item.id || undefined);
+    if (queue.length) window.setTimeout(step, 140);
+  };
+  step();
+}
+function storePhotos() {
+  try {
+    const payload: SavedPhoto[] = photos.items
+      .filter(({ id }) => !id.startsWith('preset-'))
+      .map(({ id, url, name }) => ({
+        id,
+        name,
+        url,
+      }));
+    window.localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(payload));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'QuotaExceededError')
+      message('照片太多，超出浏览器存储上限，部分照片暂停保存');
+  }
+}
 function boot() {
   try {
     scene = new Scene(host);
     host.dataset.renderer = 'webgl';
+    // 挂上照片层
+    (scene as Scene).root.add(photos.group);
   } catch {
     host.replaceChildren();
     scene = new Fallback(host);
@@ -62,12 +141,44 @@ function turn(yaw: number, pitch: number) {
   scene.motion.turn(scene, yaw, pitch);
 }
 function blur() {
+  if (scene.opened) photos.focus = -1;
   scene.blur();
   sync();
 }
 function openGift() {
-  if (!scene.focused || scene.opened) return;
-  setWish($('#wish-body'), wishes.draw());
+  if (scene.opened) return;
+
+  const body = $('#wish-body') as HTMLElement;
+  const imageWrap = $('#wish-image-wrap') as HTMLElement;
+  const image = $('#wish-image') as HTMLImageElement;
+
+  // 1) 当前点中的是树上的照片
+  if (photos.focusedItem) {
+    body.hidden = true;
+    imageWrap.hidden = false;
+    image.src = photos.focusedItem.url;
+    setWish(body, '');
+    scene.opened = true;
+    sync();
+    return;
+  }
+
+  // 2) 普通礼物：有上传照片时，有概率抽出照片
+  if (!scene.focused) return;
+
+  if (photos.items.length > 0 && Math.random() < 0.6) {
+    const item = photos.items[Math.floor(Math.random() * photos.items.length)];
+    body.hidden = true;
+    imageWrap.hidden = false;
+    image.src = item.url;
+    setWish(body, '');
+  } else {
+    body.hidden = false;
+    imageWrap.hidden = true;
+    image.src = '';
+    setWish(body, wishes.draw());
+  }
+
   scene.opened = true;
   sync();
 }
@@ -76,6 +187,18 @@ function focus(x: number, y: number, nearest = false) {
     blur();
     return false;
   }
+
+  // 先尝试点照片
+  const photoIndex =
+    scene instanceof Scene ? photos.pickAt(scene.camera, x, y) : -1;
+  if (photoIndex >= 0) {
+    scene.blur(); // 清掉礼盒焦点
+    sync();
+    // 再点一次同一张就打开
+    openGift();
+    return true;
+  }
+
   const same = scene.focusAt(x, y, nearest);
   if (same && !nearest) openGift();
   else sync();
@@ -89,6 +212,106 @@ $('#wish-accept').onclick = () => {
   blur();
   $('#mode').focus({ preventScroll: true });
 };
+
+function renderPhotoList() {
+  const list = document.getElementById('photo-list');
+  const count = document.getElementById('photo-count');
+  if (!list || !count) return;
+  list.innerHTML = '';
+  count.textContent = `共 ${photos.items.length} 张`;
+
+  photos.items.forEach((item) => {
+    const card = document.createElement('div');
+    card.style.cssText =
+      'background:#15233d;border:1px solid rgba(239,218,168,.18);border-radius:10px;overflow:hidden;';
+    card.innerHTML = `
+      <img src="${item.url}" style="width:100%;height:110px;object-fit:cover;display:block;" />
+      <div style="padding:8px;display:flex;gap:6px;">
+        <button data-act="delete" data-id="${item.id}" style="flex:1;padding:6px 0;border-radius:6px;border:1px solid rgba(239,218,168,.3);background:#4a1a1a;color:#f4e8cf;cursor:pointer;">删除</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+const photoPanel = document.getElementById('photo-panel') as HTMLElement;
+const photoInput = document.getElementById('photo-input') as HTMLInputElement;
+
+document.getElementById('photo-manage')!.onclick = () => {
+  renderPhotoList();
+  photoPanel.hidden = false;
+};
+document.getElementById('photo-close')!.onclick = () => {
+  photoPanel.hidden = true;
+};
+photoPanel.addEventListener('click', (e) => {
+  if (e.target === photoPanel) photoPanel.hidden = true;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !photoPanel.hidden) photoPanel.hidden = true;
+});
+document.getElementById('photo-add')!.onclick = () => photoInput.click();
+document.getElementById('photo-clear')!.onclick = () => {
+  photos.clear();
+  storePhotos();
+  renderPhotoList();
+  message('已清空照片');
+};
+
+async function fileToDataUrl(file: File) {
+  const source = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片解码失败'));
+    img.src = source;
+  });
+  const edge = 720;
+  const scale = Math.min(1, edge / Math.max(image.width, image.height));
+  const w = Math.max(1, Math.round(image.width * scale));
+  const h = Math.max(1, Math.round(image.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('无法创建画布');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(image, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+photoInput.onchange = async (e) => {
+  const files = (e.target as HTMLInputElement).files;
+  if (!files) return;
+  let n = 0;
+  for (const file of Array.from(files)) {
+    if (!file.type.startsWith('image/')) continue;
+    try {
+      photos.add(await fileToDataUrl(file), file.name);
+      n++;
+    } catch { }
+  }
+  storePhotos();
+  if (n) {
+    message(`已添加 ${n} 张照片到树上`);
+    renderPhotoList();
+  }
+  photoInput.value = '';
+};
+
+document.getElementById('photo-list')!.onclick = (e) => {
+  const btn = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
+  if (!btn || btn.dataset.act !== 'delete' || !btn.dataset.id) return;
+  photos.remove(btn.dataset.id);
+  storePhotos();
+  renderPhotoList();
+  message('已删除照片');
+};
+
 const cameraLabels: Record<CameraState, [string, string]> = {
   OFF: ['开启手势控制', '摄像头画面仅在本机处理'],
   REQUESTING: ['取消开启', '正在连接摄像头与本地模型…'],
@@ -166,6 +389,8 @@ $('#camera').onclick = () => {
   if (['OFF', 'DENIED', 'ERROR'].includes(gestures.tracker.state)) void gestures.tracker.start();
   else gestures.tracker.stop();
 };
+
+
 $('#mode').onclick = () => shape(!scene.scatter);
 $('#snow').onclick = snow;
 $('#orbit').onclick = () => {
@@ -277,7 +502,9 @@ document.addEventListener('visibilitychange', onVisibility);
 async function present(view: View) {
   try {
     const logo = $<HTMLImageElement>('.wordmark img');
-    await Promise.all([view.prepare?.(), document.fonts.ready, logo.decode().catch(() => {})]);
+    void document.fonts.ready.catch(() => { });
+    if (logo) void logo.decode().catch(() => { });
+    await view.prepare?.();
   } catch {
     if (view === scene && !disposed && view instanceof Scene) useFallback(view);
     return;
@@ -294,7 +521,10 @@ async function present(view: View) {
         document.body.classList.add('scene-ready');
         ui.inert = false;
         $('#boot').remove();
+        preloadMusic($<HTMLAudioElement>('#bgm'));
         bindMusic($<HTMLButtonElement>('#music'), $<HTMLAudioElement>('#bgm'), message);
+        scheduleGestureWarmup();
+        schedulePhotoLoad();
       }
       sync();
     }

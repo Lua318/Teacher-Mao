@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { northStar, cloud, seeded, type Dot } from './particles';
 
+import { PhotoOrnaments } from './Photos';
 import { makeFir, fairyLights, TREE_PARTICLES } from './Frost';
 import { spiralLights } from './SpiralLights';
 import { spiralHeight, crownFlare } from './spiral';
@@ -38,6 +39,7 @@ function sceneComposer(renderer: T.WebGLRenderer) {
 }
 
 export class Scene {
+  readonly photos = new PhotoOrnaments();
   readonly motion = new SceneMotion();
   private motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   private snowFade = new DampedValue(1);
@@ -157,7 +159,17 @@ export class Scene {
     host.append(this.renderer.domElement);
     this.world.background = this.sky.texture;
     this.world.add(this.root);
-    this.root.add(this.tree, this.star);
+    this.root.add(
+      this.ribbons,
+      this.leaders,
+      this.decor.group,
+      this.photos.group,
+      this.halo,
+      this.needles,
+      this.lights,
+      this.silk,
+      this.ground,
+    );
     this.star.position.y = 2.68;
     const r = seeded(74),
       dots: Dot[] = [];

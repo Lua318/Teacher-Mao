@@ -1,6 +1,7 @@
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import type { Point } from './classifier';
 import { recognition, modelOptions, type CameraPlatform } from './config';
+import { takeWarmWorker } from './warmup';
 import { CameraFraming, restoreFrame, type FrameInfo } from './framing';
 export type CameraState =
   | 'OFF'
@@ -56,7 +57,7 @@ export class HandTracker {
     private onState: (s: CameraState, reason?: string) => void,
     private onResult: Result,
     private readonly platform: CameraPlatform,
-  ) {}
+  ) { }
   private set(s: CameraState, msg?: string) {
     if (s !== this.state || msg) {
       this.state = s;
@@ -206,9 +207,14 @@ export class HandTracker {
     void video.play().catch(() => this.fail(token, '摄像头已暂停，请重新开启'));
   };
   private startWorker(token: number, delegate: 'CPU' | 'GPU') {
-    const worker = new Worker(
-      new URL(import.meta.env.BASE_URL + 'hand-worker.js?v=4', location.href),
-    );
+    // A pre-warmed worker has already finished model initialization, so tracking
+    // starts immediately without the slow INITIALIZING phase on mobile devices.
+    const warm = delegate === 'CPU' ? takeWarmWorker() : null;
+    const worker = warm ??
+      new Worker(
+        new URL(import.meta.env.BASE_URL + 'hand-worker.js?v=4', location.href),
+      );
+    const reuse = warm !== null;
     this.worker = worker;
     const fallback = () => {
       if (this.worker !== worker || token !== this.token) return;
@@ -250,7 +256,14 @@ export class HandTracker {
           void this.frame(token, this.latestMediaTime);
       } else fallback();
     };
-    this.deadline = window.setTimeout(fallback, 24000);
+    this.deadline = window.setTimeout(fallback, reuse ? 8000 : 24000);
+    if (reuse) {
+      // The warm worker already reported 'ready' during page warm-up
+      // (it ran without reportRuntime), so there is nothing to wait for.
+      clearTimeout(this.deadline);
+      this.ready(token);
+      return;
+    }
     worker.postMessage({ type: 'start', options: modelOptions, delegate, reportRuntime: true });
   }
   private async startMain(token: number) {

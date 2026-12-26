@@ -36,7 +36,7 @@ try {
     await ready;
     await route.continue();
   }, { times: 1 });
-  await page.goto(site, {waitUntil: 'commit'});
+  await page.goto(site, { waitUntil: 'commit' });
   await page.locator('#boot .brand-name').waitFor();
   assert.equal(await page.locator('#boot .brand-name').textContent(), 'Aurora Noël');
   assert.equal(await page.evaluate(async () =>
@@ -53,7 +53,7 @@ try {
     return [s.fontFamily.split(',')[0].replace(/["']/g, ''), s.fontWeight, s.fontStyle, s.fontSize, s.letterSpacing];
   });
   assert.deepEqual(logoStyle, ['Cormorant Garamond', '500', 'italic', '28px', '-0.98px']);
-  assert.equal(await page.getByText('场景在线', {exact: true}).count(), 0);
+  assert.equal(await page.getByText('场景在线', { exact: true }).count(), 0);
   assert.equal(await page.evaluate(() => window.mediaCalls), 0);
   assert.ok(!requests.some((url) => /hand-worker|\.wasm|\.task/.test(url)));
   assert.ok(!requests.some((url) => /entrance-(wide|tall).*\.mp4/.test(url)));
@@ -66,19 +66,19 @@ try {
   await language.focus();
   await page.keyboard.press('Enter');
   await panel.waitFor();
-  assert.equal(await panel.getByRole('button', {pressed: true}).innerText().then(t => t.includes('简体中文')), true);
+  assert.equal(await panel.getByRole('button', { pressed: true }).innerText().then(t => t.includes('简体中文')), true);
   assert.equal(await panel.locator('button[data-language]').count(), 24);
   const title = page.locator('h1');
   const heading = () => title.evaluate(el => [el.textContent.trim(), el.lang, getComputedStyle(el).font, getComputedStyle(el).direction, getComputedStyle(el.querySelector('em')).font]);
   const english = await heading();
-  assert.equal(english[0], 'Merry Christmas');
+  assert.equal(english[0], 'Happy Birthday');
   assert.equal(english[1], 'en');
-  await panel.getByRole('button', {name: 'العربية'}).click();
+  await panel.getByRole('button', { name: 'العربية' }).click();
   await page.waitForFunction(() => document.documentElement.dir === 'rtl' && !document.querySelector('#language-panel').open);
   assert.deepEqual(await heading(), english);
   assert.equal(await language.evaluate(el => el === document.activeElement), true);
   await language.click();
-  await panel.getByRole('button', {name: '简体中文'}).click();
+  await panel.getByRole('button', { name: '简体中文' }).click();
   await page.waitForFunction(() => document.documentElement.lang === 'zh-CN');
 
   await page.locator('#snow').click();
@@ -103,7 +103,7 @@ try {
   await page.locator('#wish-accept').click();
   // Center of a front-facing bauble in this fixed camera view.
   await page.mouse.click(509, 533);
-  await page.getByRole('button', {name: /打开彩球/}).click();
+  await page.getByRole('button', { name: /打开彩球/ }).click();
   await page.waitForSelector('body[data-gift=open]');
   const ballNote = await page.locator('#wish-body').textContent();
   assert.ok(notes.includes(ballNote) && ballNote !== firstNote);
@@ -270,7 +270,7 @@ try {
     return [innerWidth * .645 - .53 * height * .38, innerHeight * .84 - .39 * height];
   });
   await fallback.mouse.click(...ballCenter);
-  await fallback.getByRole('button', {name: /打开彩球/}).click();
+  await fallback.getByRole('button', { name: /打开彩球/ }).click();
   assert.ok(notes.includes(await fallback.locator('#wish-body').textContent()));
   await fallback.locator('#wish-accept').click();
   assert.equal(await fallback.locator('#snow').getAttribute('aria-pressed'), 'true');

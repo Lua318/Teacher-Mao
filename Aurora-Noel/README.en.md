@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English
 
-A full-screen interactive Christmas tree for the web. Switch between a tree and a cloud of stars, or enable the camera to control the scene with one or both hands. The site serves its own fonts, hand model, WebAssembly and music. [Open Aurora Noël](https://christmas.ichingfate.com/)
+A full-screen interactive birthday tree for the web. Switch between a tree and a cloud of stars, or enable the camera to control the scene with one or both hands. The site serves its own fonts, hand model, WebAssembly and music. [Open Aurora Noël](https://christmas.ichingfate.com/)
 
 ## Run and build
 
@@ -40,11 +40,11 @@ The preview defaults to port 4173. The complete site is in `dist/`. A production
 | Space, R, H, F, Esc | Change shape, reset, hide controls, enter fullscreen, leave focus or fullscreen |
 | Speaker in the top-right corner | Mute or resume the soundtrack where it stopped |
 
-The side controls toggle snow, automatic rotation, fullscreen and the interface. Hiding the controls in landscape gently centres the tree. Portrait keeps its original framing. The countdown follows the browser's time zone, shows a greeting on December 25 and rolls over the next day.
+The side controls toggle snow, automatic rotation, fullscreen and the interface. Hiding the controls in landscape gently centres the tree. Portrait keeps its original framing. The countdown follows the browser's time zone, shows a greeting on December 26 and rolls over the next day.
 
-**Music.** The app tries to start “圣诞歌 T2” after the first rendered frame. Browsers that block autoplay start the track on the first tap or keystroke. The mute preference survives a refresh. Both web encodings come from the 48 kHz stereo WAV and rise from 30% to 100% gain over the opening five seconds of each loop. The player streams Opus with an MP3 fallback through HTTP Range requests.
+**Music.** The app tries to start “生诞歌 T2” after the first rendered frame. Browsers that block autoplay start the track on the first tap or keystroke. The mute preference survives a refresh. Both web encodings come from the 48 kHz stereo WAV and rise from 30% to 100% gain over the opening five seconds of each loop. The player streams Opus with an MP3 fallback through HTTP Range requests.
 
-**Wishes.** The source contains 500 entries, including one duplicate. The game shuffles the 499 distinct wishes and draws each once per round. Consecutive rounds also avoid an immediate repeat. Local storage remembers your progress across reloads. [Wish collection](code_artifact.md)
+**Wishes.** The source contains 500 distinct entries. The game shuffles all 500 wishes and draws each once per round. Consecutive rounds also avoid an immediate repeat. Local storage remembers your progress across reloads. [Wish collection](code_artifact.md)
 
 ## Source guide
 
@@ -86,7 +86,7 @@ Frames and inference stay on the device. The page suspends capture in the backgr
 
 Installation copies the pinned MediaPipe runtime into `public/wasm/`. The bundled Google Hand Landmarker float16 v1 model has SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`. [Official model](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) · [Google's web integration guide](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js)
 
-Original code and technical documentation use MIT. CC BY 4.0 covers the specified wishes and artwork to the extent 65kun can license them. “圣诞歌 T2” (Christmas Song T2) was created by 65kun using Suno. The original recording and the web audio are licensed under CC BY 4.0. Three.js uses MIT, MediaPipe and the model use Apache 2.0, and the fonts use SIL OFL 1.1. Camera tests also use four MediaPipe test photographs fetched on demand and one credited pinch photograph. [Project licenses and attribution example](../README.md) · [Bundled notices](public/licenses/NOTICE.txt) · [Test photo credit](tests/fixtures/README.md)
+Original code and technical documentation use MIT. CC BY 4.0 covers the specified wishes and artwork to the extent 65kun can license them. “生诞歌 T2” (Birthday Song T2) was created by 65kun using Suno. The original recording and the web audio are licensed under CC BY 4.0. Three.js uses MIT, MediaPipe and the model use Apache 2.0, and the fonts use SIL OFL 1.1. Camera tests also use four MediaPipe test photographs fetched on demand and one credited pinch photograph. [Project licenses and attribution example](../README.md) · [Bundled notices](public/licenses/NOTICE.txt) · [Test photo credit](tests/fixtures/README.md)
 
 Run `npm test` for the unit suite. Against a running production preview, use `npm run test:browser`, `test:music`, `test:camera` and `test:compat` as npm scripts. [Browser setup, device checks and results](docs/verification.en.md)
 

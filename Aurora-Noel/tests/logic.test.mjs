@@ -38,10 +38,10 @@ test('gesture holds, release hysteresis, mirrored hands and tracking loss', () =
     assert.equal(c.update([], (t += 600)).pose, 'neutral');
   }
 });
-test('Christmas is local midnight with a holiday state and annual rollover', () => {
-  assert.deepEqual(christmas(new Date(2026, 11, 24, 23, 59, 58)).values, [0, 0, 0, 2]);
-  assert.equal(christmas(new Date(2026, 11, 25, 19)).holiday, true);
-  assert.ok(christmas(new Date(2026, 11, 26)).values[0] >= 363);
+test('Birthday is local midnight with a holiday state and annual rollover', () => {
+  assert.deepEqual(christmas(new Date(2026, 11, 25, 23, 59, 58)).values, [0, 0, 0, 2]);
+  assert.equal(christmas(new Date(2026, 11, 26, 19)).holiday, true);
+  assert.ok(christmas(new Date(2026, 11, 27)).values[0] >= 363);
 });
 
 test('pinch uses separate enter and exit thresholds; horizontal movement is mirrored', () => {
@@ -194,7 +194,7 @@ test('desktop webcam contact tolerates depth error while mobile keeps its origin
 
 test('iPad desktop mode and Android with a mouse stay mobile; touch Windows laptops use the desktop profile', () => {
   const pick = (userAgent, platform, maxTouchPoints, coarse) =>
-    cameraPlatform({userAgent, platform, maxTouchPoints}, coarse);
+    cameraPlatform({ userAgent, platform, maxTouchPoints }, coarse);
   assert.equal(pick('Macintosh', 'MacIntel', 5, false), 'ios');
   assert.equal(pick('iPhone', 'iPhone', 5, true), 'ios');
   assert.equal(pick('Linux Android', 'Linux armv8l', 5, false), 'android');
@@ -208,7 +208,7 @@ async function loadController(t) {
   t.after(() => server.close());
   const { GestureController } = await server.ssrLoadModule('/src/gestures/GestureController.ts');
   const previousMedia = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
-  Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({matches: false}) });
+  Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({ matches: false }) });
   t.after(() => {
     if (previousMedia) Object.defineProperty(globalThis, 'matchMedia', previousMedia);
     else delete globalThis.matchMedia;
@@ -225,8 +225,8 @@ test('a held desktop pinch retries a missed pick, survives a dropped frame, and 
       open: () => { opens++; reading = true; },
       reading: () => reading,
       dismiss: () => { dismissed++; reading = false; },
-      feedback() {}, tracking() {}, turn() {}, shape() {}, blur() {},
-    }, () => {});
+      feedback() { }, tracking() { }, turn() { }, shape() { }, blur() { },
+    }, () => { });
     let now = 0;
     const feed = (pose) => {
       controller.tracker.onResult(pose ? [points(pose)] : [], now, 16 / 9);
@@ -260,8 +260,8 @@ test('mirrored horizontal hand sweeps accumulate a revolution and vertical movem
     const controller = new GestureController({
       turn(dx, dy) { yaw += dx; pitch += dy; },
       reading: () => false,
-      tracking() {}, feedback() {}, shape() {}, blur() {},
-    }, () => {});
+      tracking() { }, feedback() { }, shape() { }, blur() { },
+    }, () => { });
     const frame = (x, y = 0) => {
       const hands = x == null ? [] : [points('fist').map(p => ({ ...p, x: p.x + x, y: p.y + y }))];
       controller.tracker.onResult(hands, now, 4 / 3);

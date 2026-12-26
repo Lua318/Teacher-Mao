@@ -13,3 +13,6 @@ public/wasm/
 *.pfx
 
 /Aurora-Noel/deploy/
+
+# Local Netlify folder
+.netlify

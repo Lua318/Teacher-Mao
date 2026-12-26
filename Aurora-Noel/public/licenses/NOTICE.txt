@@ -9,19 +9,19 @@ MIT，全文见 Aurora-Noel-MIT.txt。
 CC BY 4.0，全文见 CC-BY-4.0.txt。
 https://creativecommons.org/licenses/by/4.0/
 以下路径相对于仓库的 Aurora-Noel/ 工程目录，许可也适用于相应的网页构建版本。
-  code_artifact.md — 圣诞祝福签原稿，网页抽取时去重。
-  src/media/gold-fir.webp、public/star.svg — 金色圣诞树标和星形图标。
+  code_artifact.md — 生诞祝福签原稿，网页抽取时去重。
+  src/media/gold-fir.webp、public/star.svg — 金色生诞树标和星形图标。
   assets/aurora-noel-visual-reference.png — 项目视觉参考图。
 署名请列出 65kun、项目来源和许可链接，保留已有改动说明并注明自己的改动。
 
-音乐《圣诞歌 T2》 / Soundtrack — © 2026 65kun · CC BY 4.0
+音乐《生诞歌 T2》 / Soundtrack — © 2026 65kun · CC BY 4.0
 65kun 使用 Suno 制作。原曲和网页音频可署名分享、改编和商用。
 Created by 65kun using Suno. The original recording and the web audio
 are licensed for sharing and adaptation, including commercial use.
-BGM/圣诞歌 T2.wav、BGM/圣诞歌 T2.mp3 — 原曲 / Original recording.
-src/media/christmas.ogg、src/media/christmas.mp3 — 网页转码，加入渐强 / Web encodings with a fade-in.
+BGM/生诞歌 T2.wav、BGM/生诞歌 T2.mp3 — 原曲 / Original recording.
+src/media/1216.ogg、src/media/1216.mp3 — 网页转码，加入渐强 / Web encodings with a fade-in.
 署名示例 / Suggested credit:
-“圣诞歌 T2” — 65kun, Aurora Noël (https://github.com/65kun/gesture-controlled-christmas-tree), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+“生诞歌 T2” — 65kun, Aurora Noël (https://github.com/65kun/gesture-controlled-christmas-tree), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 改编时请注明改动。Indicate any changes you make.
 
 Third-party components distributed with the site

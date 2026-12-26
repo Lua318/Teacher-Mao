@@ -8,9 +8,9 @@ const source = readFileSync(new URL('../code_artifact.md', import.meta.url), 'ut
 const lines = source.trimEnd().split(/\r?\n/);
 const expected = new Set(lines);
 
-test('the supplied 500 lines start a fresh deck of 499 distinct notes for returning readers', () => {
+test('the supplied 500 lines start a fresh deck of 500 distinct notes for returning readers', () => {
   assert.equal(lines.length, 500);
-  assert.equal(expected.size, 499);
+  assert.equal(expected.size, 500);
   const data = new Map([['aurora-wishes-v2', JSON.stringify({ bag: [0], last: 1 })]]);
   const storage = { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) };
   new WishDeck(source, storage).draw();

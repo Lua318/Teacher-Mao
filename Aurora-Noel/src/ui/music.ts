@@ -1,14 +1,21 @@
 import { tr, onLanguage } from '../locale';
-import opus from '../media/christmas.ogg?url';
-import mp3 from '../media/christmas.mp3?url';
+import opus from '../media/1216.ogg?url';
+import mp3 from '../media/1216.mp3?url';
 import { icon } from './icons';
 
+const canPlayOpus = (audio: HTMLAudioElement) => !!audio.canPlayType('audio/ogg; codecs="opus"');
+
+export function preloadMusic(audio: HTMLAudioElement) {
+  audio.preload = 'auto';
+  audio.src = canPlayOpus(audio) ? opus : mp3;
+  audio.load();
+}
 export function bindMusic(
   button: HTMLButtonElement,
   audio: HTMLAudioElement,
   report: (text: string) => void,
 ) {
-  const formats = audio.canPlayType('audio/ogg; codecs="opus"') ? [opus, mp3] : [mp3];
+  const formats = canPlayOpus(audio) ? [opus, mp3] : [mp3];
   const preference = 'aurora-music-muted';
   let state: 'off' | 'waiting' | 'playing' = 'waiting';
   let format = -1;
