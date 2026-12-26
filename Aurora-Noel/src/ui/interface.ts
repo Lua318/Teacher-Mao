@@ -3,7 +3,7 @@ import { icon } from './icons';
 import { bindDialog } from './dialog';
 import { bindLanguagePicker, languagePanel, languageTrigger } from './languagePicker';
 import { christmas } from './countdown';
-const brand = '<span class="brand-name">Aurora <em>生诞</em></span>';
+ const brand = '<span class="brand-name">Teacher <em>生诞</em></span>';
 const brandMark =
   '<svg class="brand-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><defs><linearGradient id="brand-mark-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9bd"/><stop offset="1" stop-color="#d9a862"/></linearGradient></defs><path fill="url(#brand-mark-gold)" d="M20 2.5 23.2 16.8 37.5 20 23.2 23.2 20 37.5 16.8 23.2 2.5 20 16.8 16.8Z"/><path fill="#fff5df" opacity=".9" d="M20 8 21.4 18.6 32 20 21.4 21.4 20 32 18.6 21.4 8 20 18.6 18.6Z"/></svg>';
 export const instructions = [
